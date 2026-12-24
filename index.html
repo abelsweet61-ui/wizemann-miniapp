@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Premium Store & Admin</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 48px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(129,140,248,0.18));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 20px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+      background: rgba(56,189,248,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.35);
+    }
+    .badge.admin {
+      background: rgba(34,197,94,0.15);
+      color: #86efac;
+      border-color: rgba(34,197,94,0.4);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #061220;
+      border-color: transparent;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .plan {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .plan.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .plan .title { font-weight: 700; font-size: 15px; }
+    .plan .price { color: var(--accent); font-size: 18px; font-weight: 800; margin-top: 4px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-top: 12px; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button.primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061220;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.small {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .order {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .status { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .status.pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .status.approved, .status.completed { background: rgba(34,197,94,0.2); color: #86efac; }
+    .status.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .toast {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: rgba(34,197,94,0.18); color: #bbf7d0; border: 1px solid rgba(34,197,94,0.4); }
+    .toast.err { background: rgba(239,68,68,0.18); color: #fecaca; border: 1px solid rgba(239,68,68,0.4); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>Telegram Premium Store</h1>
+      <div class="muted" id="userInfo">ተጠቃሚ እየተረጋገጠ ነው...</div>
+      <div class="badge" id="roleBadge">Customer</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabStore" onclick="switchTab('store')">ፕላን ግዛ</button>
+      <button class="tab hidden" id="tabAdmin" onclick="switchTab('admin')">Admin Panel</button>
+    </div>
+
+    <!-- STORE VIEW -->
+    <div id="viewStore">
+      <div class="card">
+        <div class="row">
+          <strong>የፕሪሚየም ዋጋዎች</strong>
+          <button class="small" onclick="loadPricing()">አድስ</button>
+        </div>
+        <div class="grid" id="plansGrid"></div>
+
+        <label for="tgUsername">የቴሌግራም Username (@username)</label>
+        <input id="tgUsername" placeholder="@username" />
+
+        <label for="paymentRef">የክፍያ ማረጋገጫ / ዝርዝር</label>
+        <textarea id="paymentRef" rows="2" placeholder="Telebirr / CBE / Transaction ID ወይም ማስታወሻ"></textarea>
+
+        <button class="primary" onclick="submitOrder()">ትዕዛዝ አስገባ</button>
+        <div class="toast" id="storeToast"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="viewAdmin" class="hidden">
+      <div class="card">
+        <div class="row">
+          <strong>ትዕዛዞች (Orders)</strong>
+          <button class="small" onclick="loadOrders()">አድስ</button>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+
+      <div class="card">
+        <strong>ዋጋ ቀይር (Update Pricing)</strong>
+        <label for="planKey">ፕላን ምረጥ</label>
+        <select id="planKey">
+          <option value="3m">3 Months</option>
+          <option value="6m">6 Months</option>
+          <option value="12m">12 Months</option>
+        </select>
+        <label for="newPrice">አዲስ ዋጋ</label>
+        <input id="newPrice" type="number" step="0.01" placeholder="ለምሳሌ 14.99" />
+        <button class="primary" onclick="updatePricing()">ዋጋ አዘምን</button>
+        <div class="toast" id="adminToast"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_ID = '371093083';
+    // የ tgcloud endpoints URL ካለህ እዚህ አስገባ (ለምሳሌ https://cloud.telegram.org/app6109644933/api)
+    const API_BASE = '';
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user || {};
+    const userId = String(tgUser.id || '');
+    const isAdmin = userId === ADMIN_ID;
+
+    document.getElementById('userInfo').textContent =
+      tgUser.username ? `@${tgUser.username} (ID: ${userId || 'N/A'})` : `User ID: ${userId || 'N/A'}`;
+
+    const roleBadge = document.getElementById('roleBadge');
+    if (isAdmin) {
+      roleBadge.textContent = `Admin (${ADMIN_ID})`;
+      roleBadge.classList.add('admin');
+      document.getElementById('tabAdmin').classList.remove('hidden');
+    }
+
+    let plans = [
+      { key: '3m', title: '3 Months', price: 14.99 },
+      { key: '6m', title: '6 Months', price: 19.99 },
+      { key: '12m', title: '12 Months', price: 35.99 }
+    ];
+    let selectedPlan = plans[0];
+
+    function showToast(elId, msg, ok = true) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = `toast show ${ok ? 'ok' : 'err'}`;
+    }
+
+    function switchTab(tab) {
+      const isStore = tab === 'store';
+      document.getElementById('viewStore').classList.toggle('hidden', !isStore);
+      document.getElementById('viewAdmin').classList.toggle('hidden', isStore || !isAdmin);
+      document.getElementById('tabStore').classList.toggle('active', isStore);
+      document.getElementById('tabAdmin').classList.toggle('active', !isStore);
+      if (!isStore && isAdmin) loadOrders();
+    }
+
+    async function callApi(endpoint, payload = null) {
+      if (!API_BASE) throw new Error('API_BASE አልተቀመጠም (endpoint URL ያስፈልጋል)');
+      const res = await fetch(`${API_BASE}/${endpoint}`, {
+        method: payload ? 'POST' : 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Telegram-Init-Data': tg?.initData || ''
+        },
+        body: payload ? JSON.stringify(payload) : undefined
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function renderPlans() {
+      const grid = document.getElementById('plansGrid');
+      grid.innerHTML = '';
+      plans.forEach((p) => {
+        const div = document.createElement('div');
+        div.className = `plan ${selectedPlan?.key === p.key ? 'selected' : ''}`;
+        div.innerHTML = `<div class="title">${p.title}</div><div class="price">$${p.price}</div>`;
+        div.onclick = () => {
+          selectedPlan = p;
+          renderPlans();
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    async function loadPricing() {
+      try {
+        const data = await callApi('getPricing');
+        if (Array.isArray(data?.plans) && data.plans.length) {
+          plans = data.plans;
+          selectedPlan = plans[0];
+        }
+      } catch (_) {}
+      renderPlans();
+    }
+
+    async function submitOrder() {
+      const username = document.getElementById('tgUsername').value.trim();
+      const paymentRef = document.getElementById('paymentRef').value.trim();
+      if (!username) {
+        return showToast('storeToast', 'እባክዎ የቴሌግራም @username ያስገቡ።', false);
+      }
+      try {
+        await callApi('submitOrder', {
+          userId,
+          username,
+          plan: selectedPlan.key,
+          price: selectedPlan.price,
+          paymentRef,
+          initData: tg?.initData || ''
+        });
+        showToast('storeToast', 'ትዕዛዝዎ ተልኳል! አድሚኑ ያረጋግጠዋል።', true);
+        document.getElementById('paymentRef').value = '';
+      } catch (err) {
+        showToast('storeToast', `መላክ አልተቻለም: ${err.message}`, false);
+      }
+    }
+
+    async function loadOrders() {
+      const box = document.getElementById('ordersList');
+      box.innerHTML = '<div class="muted">እየተጫነ ነው...</div>';
+      try {
+        const data = await callApi('listOrders', { adminId: userId, initData: tg?.initData || '' });
+        const orders = data?.orders || [];
+        if (!orders.length) {
+          box.innerHTML = '<div class="muted">ምንም ትዕዛዝ የለም።</div>';
+          return;
+        }
+        box.innerHTML = orders.map((o) => `
+          <div class="order">
+            <div class="row">
+              <strong>${o.username || o.userId} — ${o.plan} ($${o.price})</strong>
+              <span class="status ${o.status || 'pending'}">${o.status || 'pending'}</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">${o.paymentRef || ''}</div>
+            <div class="row" style="margin-top:8px;">
+              <button class="small" onclick="updateOrderStatus('${o.id}', 'approved')">Approve</button>
+              <button class="small" onclick="updateOrderStatus('${o.id}', 'rejected')">Reject</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="muted">Orders ማምጣት አልተቻለም: ${err.message}</div>`;
+      }
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      try {
+        await callApi('updateOrderStatus', {
+          orderId,
+          status,
+          adminId: userId,
+          initData: tg?.initData || ''
+        });
+        showToast('adminToast', `ትዕዛዝ ${status} ሆኗል።`, true);
+        loadOrders();
+      } catch (err) {
+        showToast('adminToast', `ማዘምን አልተቻለም: ${err.message}`, false);
+      }
+    }
+
+    async function updatePricing() {
+      const key = document.getElementById('planKey').value;
+      const price = Number(document.getElementById('newPrice').value);
+      if (!price || price <= 0) {
+        return showToast('adminToast', 'ትክክለኛ ዋጋ ያስገቡ።', false);
+      }
+      try {
+        await callApi('updatePricing', {
+          key,
+          price,
+          adminId: userId,
+          initData: tg?.initData || ''
+        });
+        showToast('adminToast', 'ዋጋ ተዘምኗል።', true);
+        loadPricing();
+      } catch (err) {
+        showToast('adminToast', `ዋጋ ማዘምን አልተቻለም: ${err.message}`, false);
+      }
+    }
+
+    loadPricing();
+  </script>
+</body>
+</html>
