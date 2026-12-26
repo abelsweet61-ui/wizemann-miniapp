@@ -26,10 +26,6 @@
       },
     };
   </script>
-  <style>
-    @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-pop { animation: popIn 0.2s ease-out forwards; }
-  </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-tg-text antialiased">
   <div class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-3 py-4">
@@ -61,7 +57,8 @@
       <div id="toast-container" class="fixed bottom-4 left-1/2 z-50 flex w-[90vw] max-w-sm -translate-x-1/2 flex-col gap-2"></div>
 
       <main class="space-y-4 px-4 py-5">
-        <section id="view-start" class="animate-pop space-y-4">
+        <!-- START -->
+        <section id="view-start" class="space-y-4">
           <div class="rounded-2xl border border-tg-blue/30 bg-tg-surface p-5 text-center">
             <span class="rounded-full bg-tg-blue/20 px-3 py-1 text-xs font-semibold text-tg-blue">/start</span>
             <h2 class="mt-3 text-xl font-extrabold text-white">ቴሌግራም ፕሪሚየም ይግዙ</h2>
@@ -80,7 +77,8 @@
           </div>
         </section>
 
-        <section id="view-account" class="animate-pop hidden space-y-4">
+        <!-- ACCOUNT -->
+        <section id="view-account" class="hidden space-y-4">
           <h2 class="text-lg font-bold text-white">የቴሌግራም አካውንት</h2>
           <div class="grid grid-cols-2 gap-2 rounded-xl bg-tg-surface p-1">
             <button id="mode-phone-btn" type="button" class="rounded-lg bg-tg-blue py-2 text-xs font-bold text-white">📱 ስልክ</button>
@@ -94,7 +92,8 @@
           </div>
         </section>
 
-        <section id="view-packages" class="animate-pop hidden space-y-3">
+        <!-- PACKAGES -->
+        <section id="view-packages" class="hidden space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold text-white">ፓኬጅ ምረጥ</h2>
             <span id="selected-account-chip" class="rounded-lg bg-tg-blue/15 px-2.5 py-1 text-xs font-semibold text-tg-blue"></span>
@@ -106,7 +105,8 @@
           </div>
         </section>
 
-        <section id="view-payment" class="animate-pop hidden space-y-3">
+        <!-- PAYMENT -->
+        <section id="view-payment" class="hidden space-y-3">
           <h2 class="text-lg font-bold text-white">ክፍያ እና ደረሰኝ</h2>
           <div class="rounded-2xl border border-tg-blue/30 bg-tg-surface p-4 text-xs space-y-1">
             <div class="flex justify-between"><span>አካውንት</span><strong id="summary-account"></strong></div>
@@ -116,36 +116,84 @@
           <div id="payment-accounts-list" class="space-y-2"></div>
           <form id="receipt-form" class="space-y-3 rounded-2xl border border-tg-border bg-tg-surface p-4">
             <input id="tx-ref-input" type="text" placeholder="FT / Transaction ID" class="w-full rounded-xl border border-tg-border bg-tg-bg px-3 py-2.5 text-sm text-white" />
+            <input id="paid-amount-input" type="number" placeholder="የከፈሉት ገንዘብ መጠን (ብር)" class="w-full rounded-xl border border-tg-border bg-tg-bg px-3 py-2.5 text-sm text-white" />
             <label class="block cursor-pointer rounded-xl border border-dashed border-tg-border bg-tg-bg p-3 text-center text-xs">
               <span id="receipt-file-label">የደረሰኝ ፎቶ ምረጥ</span>
               <input id="receipt-file-input" type="file" accept="image/*" class="hidden" />
             </label>
             <img id="receipt-preview-img" src="" alt="" class="hidden max-h-40 w-full rounded-lg object-contain" />
             <p id="receipt-error" class="hidden text-xs text-rose-400"></p>
-            <button type="submit" class="w-full rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950">ደረሰኝ ላክ</button>
+            <button type="submit" class="w-full rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950">ደረሰኝ ወደ ቦቱ ላክ</button>
           </form>
         </section>
 
-        <section id="view-confirmation" class="animate-pop hidden space-y-4 text-center">
+        <!-- CONFIRMATION -->
+        <section id="view-confirmation" class="hidden space-y-4 text-center">
           <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-2xl text-emerald-400">✓</div>
-          <h2 class="text-lg font-extrabold text-white">ደረሰኝ ተልኳል!</h2>
+          <h2 class="text-lg font-extrabold text-white">ደረሰኝ ወደ ቦቱ ተልኳል!</h2>
+          <p class="text-xs text-tg-muted">አድሚኑ በቴሌግራም ቦቱ ላይ አረጋግጦ ሲያጸድቅ ወይም ሲያቋርጥ መልዕክት ይደርስዎታል።</p>
           <div id="confirmation-card" class="rounded-2xl border border-tg-border bg-tg-surface p-4 text-left text-xs space-y-1"></div>
           <button id="conf-new-order-btn" type="button" class="w-full rounded-xl bg-tg-blue py-3 text-xs font-bold text-white">አዲስ ትዕዛዝ</button>
         </section>
 
-        <section id="view-admin" class="animate-pop hidden space-y-3">
+        <!-- ADMIN PANEL -->
+        <section id="view-admin" class="hidden space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-white">አድሚን ፓነል</h2>
+            <h2 class="text-lg font-bold text-white">አድሚን ኮንትሮል ፓነል</h2>
             <span class="rounded-lg bg-emerald-500/20 px-2 py-1 text-[10px] font-bold text-emerald-300">ID: 371093083</span>
           </div>
-          <div class="grid grid-cols-2 gap-2 rounded-xl bg-tg-surface p-1">
-            <button id="admin-subtab-orders" type="button" class="rounded-lg bg-tg-blue py-2 text-xs font-bold text-white">ትዕዛዞች</button>
-            <button id="admin-subtab-prices" type="button" class="rounded-lg py-2 text-xs font-bold text-tg-muted">ዋጋ ቀይር</button>
+
+          <!-- Cashflow Summary -->
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl border border-emerald-500/30 bg-tg-surface p-2.5">
+              <p class="text-[10px] text-tg-muted">ገቢ (Income)</p>
+              <p id="cash-income" class="mt-0.5 text-xs font-extrabold text-emerald-400">0 ብር</p>
+            </div>
+            <div class="rounded-2xl border border-rose-500/30 bg-tg-surface p-2.5">
+              <p class="text-[10px] text-tg-muted">ወጪ (Expense)</p>
+              <p id="cash-expense" class="mt-0.5 text-xs font-extrabold text-rose-400">0 ብር</p>
+            </div>
+            <div class="rounded-2xl border border-tg-blue/30 bg-tg-surface p-2.5">
+              <p class="text-[10px] text-tg-muted">የተጣራ (Net)</p>
+              <p id="cash-net" class="mt-0.5 text-xs font-extrabold text-tg-blue">0 ብር</p>
+            </div>
           </div>
+
+          <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-tg-surface p-1">
+            <button id="admin-subtab-orders" type="button" class="rounded-lg bg-tg-blue py-2 text-[11px] font-bold text-white">ትዕዛዞች</button>
+            <button id="admin-subtab-cashflow" type="button" class="rounded-lg py-2 text-[11px] font-bold text-tg-muted">ገቢ/ወጪ</button>
+            <button id="admin-subtab-settings" type="button" class="rounded-lg py-2 text-[11px] font-bold text-tg-muted">ዋጋ & አካውንት</button>
+          </div>
+
+          <!-- Orders -->
           <div id="admin-orders-panel" class="space-y-2"></div>
-          <div id="admin-prices-panel" class="hidden space-y-3 rounded-2xl border border-tg-border bg-tg-surface p-4">
-            <div id="admin-price-inputs" class="grid grid-cols-2 gap-2"></div>
-            <button id="save-prices-btn" type="button" class="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-slate-950">ዋጋ አስቀምጥ</button>
+
+          <!-- Cashflow -->
+          <div id="admin-cashflow-panel" class="hidden space-y-3 rounded-2xl border border-tg-border bg-tg-surface p-4">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cash-type" class="rounded-xl border border-tg-border bg-tg-bg px-3 py-2 text-xs text-white">
+                <option value="income">ገቢ (Income)</option>
+                <option value="expense">ወጪ (Expense)</option>
+              </select>
+              <input id="cash-amount" type="number" placeholder="መጠን (ብር)" class="rounded-xl border border-tg-border bg-tg-bg px-3 py-2 text-xs text-white" />
+            </div>
+            <input id="cash-note" type="text" placeholder="ምክንያት (ለምሳሌ፡ ፕሪሚየም ግዢ / የቦት ወጪ)" class="w-full rounded-xl border border-tg-border bg-tg-bg px-3 py-2 text-xs text-white" />
+            <button id="add-cash-btn" type="button" class="w-full rounded-xl bg-tg-blue py-2 text-xs font-bold text-white">መዝግብ</button>
+            <div id="cashflow-list" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- Prices & Accounts -->
+          <div id="admin-settings-panel" class="hidden space-y-4 rounded-2xl border border-tg-border bg-tg-surface p-4">
+            <div class="space-y-2">
+              <h3 class="text-xs font-bold text-tg-muted">የፓኬጅ ዋጋዎች (ብር)</h3>
+              <div id="admin-price-inputs" class="grid grid-cols-2 gap-2"></div>
+              <button id="save-prices-btn" type="button" class="w-full rounded-xl bg-emerald-500 py-2 text-xs font-bold text-slate-950">ዋጋ አስቀምጥ</button>
+            </div>
+            <div class="space-y-2 border-t border-tg-border pt-3">
+              <h3 class="text-xs font-bold text-tg-muted">Telebirr & CBE Birr (ስም እና ቁጥር)</h3>
+              <div id="admin-account-inputs" class="space-y-2"></div>
+              <button id="save-accounts-btn" type="button" class="w-full rounded-xl bg-tg-blue py-2 text-xs font-bold text-white">አካውንት አስቀምጥ</button>
+            </div>
           </div>
         </section>
       </main>
@@ -155,22 +203,16 @@
   <script>
     (function () {
       const ADMIN_ID = '371093083';
-      const STORAGE_KEY = 'tg_premium_mini_app_v2';
+      const STORAGE_KEY = 'tg_premium_mini_app_v3';
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      if (tg) {
-        try { tg.ready(); tg.expand(); } catch (_) {}
-      }
+      if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
       const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
       const tgUserId = String(tgUser.id || '');
       const isAdmin = tgUserId === ADMIN_ID;
 
-      const userLabel = document.getElementById('tg-user-label');
-      if (userLabel) {
-        userLabel.textContent = tgUser.username ? `@${tgUser.username}` : (tgUserId ? `ID: ${tgUserId}` : 'Telegram Mini App');
-      }
-      if (isAdmin) {
-        document.getElementById('tab-admin').classList.remove('hidden');
-      }
+      document.getElementById('tg-user-label').textContent =
+        tgUser.username ? `@${tgUser.username}` : (tgUserId ? `ID: ${tgUserId}` : 'Telegram Mini App');
+      if (isAdmin) document.getElementById('tab-admin').classList.remove('hidden');
 
       const DEFAULT_PACKAGES = [
         { months: 1, label: '1 ወር', price: 500 },
@@ -180,8 +222,8 @@
         { months: 12, label: '12 ወር', price: 5800 },
       ];
       const DEFAULT_ACCOUNTS = [
-        { name: 'Telebirr', number: '0911223344' },
-        { name: 'CBE Birr', number: '1000456789123' },
+        { id: 'telebirr', name: 'Telebirr', holder: 'አድሚን ስም', number: '0911223344' },
+        { id: 'cbe', name: 'CBE Birr / ንግድ ባንክ', holder: 'የባንክ ስም', number: '1000456789123' },
       ];
 
       function defaultState() {
@@ -196,6 +238,7 @@
           packages: DEFAULT_PACKAGES.map((x) => ({ ...x })),
           accounts: DEFAULT_ACCOUNTS.map((x) => ({ ...x })),
           orders: [],
+          cashflow: [],
           lastOrderId: null,
         };
       }
@@ -206,9 +249,7 @@
         if (saved) state = Object.assign(defaultState(), JSON.parse(saved));
       } catch (_) {}
 
-      function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-      }
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
       function fmt(n) { return `${Number(n || 0).toLocaleString('en-US')} ብር`; }
       function esc(s) {
         return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -219,13 +260,21 @@
         el.className = 'rounded-xl border border-tg-blue bg-tg-surface px-4 py-2.5 text-xs font-semibold text-white shadow-xl';
         el.textContent = msg;
         c.appendChild(el);
-        setTimeout(() => el.remove(), 2500);
+        setTimeout(() => el.remove(), 2600);
       }
 
       function showView(id) {
-        ['view-start','view-account','view-packages','view-payment','view-confirmation','view-admin'].forEach((v) => {
-          document.getElementById(v).classList.toggle('hidden', v !== id);
-        });
+        ['view-start','view-account','view-packages','view-payment','view-confirmation','view-admin'].forEach((v) =>
+          document.getElementById(v).classList.toggle('hidden', v !== id)
+        );
+      }
+
+      function recalcCashflow() {
+        const income = state.cashflow.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const expense = state.cashflow.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+        document.getElementById('cash-income').textContent = fmt(income);
+        document.getElementById('cash-expense').textContent = fmt(expense);
+        document.getElementById('cash-net').textContent = fmt(income - expense);
       }
 
       function render() {
@@ -250,7 +299,7 @@
           document.getElementById('promo-start-price').textContent = fmt(state.packages[0] && state.packages[0].price);
           const list = document.getElementById('recent-orders-list');
           list.innerHTML = state.orders.length
-            ? state.orders.slice(0, 3).map((o) => `<div class="flex justify-between rounded-xl bg-tg-bg px-3 py-2"><span>${esc(o.accountValue)} • ${esc(o.packageLabel)}</span><span class="text-amber-300">${esc(o.status)}</span></div>`).join('')
+            ? state.orders.slice(0, 3).map((o) => `<div class="flex justify-between rounded-xl bg-tg-bg px-3 py-2"><span>${esc(o.accountValue)} • ${esc(o.packageLabel)}</span><span class="${o.status === 'rejected' ? 'text-rose-400' : o.status === 'approved' ? 'text-emerald-400' : 'text-amber-300'}">${esc(o.status)}</span></div>`).join('')
             : '<p class="text-tg-muted">እስካሁን ትዕዛዝ የለም።</p>';
         } else if (state.step === 'account') {
           const isP = state.accountType === 'phone';
@@ -273,38 +322,70 @@
           document.getElementById('summary-package').textContent = pkg.label;
           document.getElementById('summary-amount').textContent = fmt(pkg.price);
           const al = document.getElementById('payment-accounts-list');
-          al.innerHTML = state.accounts.map((a) => `<div class="flex items-center justify-between rounded-xl border border-tg-border bg-tg-surface p-3"><div><p class="text-xs font-bold">${esc(a.name)}</p><p class="text-sm font-extrabold text-tg-blue">${esc(a.number)}</p></div><button type="button" data-cp="${esc(a.number)}" class="rounded-lg bg-tg-surfaceLight px-3 py-1.5 text-xs">ቅዳ</button></div>`).join('');
+          al.innerHTML = state.accounts.map((a) => `<div class="flex items-center justify-between rounded-xl border border-tg-border bg-tg-surface p-3"><div><p class="text-xs font-bold">${esc(a.name)} — ${esc(a.holder)}</p><p class="text-sm font-extrabold text-tg-blue">${esc(a.number)}</p></div><button type="button" data-cp="${esc(a.number)}" class="rounded-lg bg-tg-surfaceLight px-3 py-1.5 text-xs">ቅዳ</button></div>`).join('');
           al.querySelectorAll('[data-cp]').forEach((b) => b.addEventListener('click', () => { if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cp).catch(() => {}); toast('ተቀድቷል: ' + b.dataset.cp); }));
         } else if (state.step === 'confirmation') {
           const o = state.orders.find((x) => x.id === state.lastOrderId) || state.orders[0];
           if (o) {
-            document.getElementById('confirmation-card').innerHTML = `<div>ትዕዛዝ፡ <strong>${esc(o.id)}</strong></div><div>አካውንት፡ <strong>${esc(o.accountValue)}</strong></div><div>ፓኬጅ፡ <strong>${esc(o.packageLabel)} (${fmt(o.amount)})</strong></div><div>FT፡ <strong>${esc(o.txRef)}</strong></div>`;
+            document.getElementById('confirmation-card').innerHTML = `<div>ትዕዛዝ፡ <strong>${esc(o.id)}</strong></div><div>አካውንት፡ <strong>${esc(o.accountValue)}</strong></div><div>ፓኬጅ፡ <strong>${esc(o.packageLabel)} (${fmt(o.expectedAmount)})</strong></div><div>የተከፈለ፡ <strong>${fmt(o.paidAmount)}</strong></div><div>FT፡ <strong>${esc(o.txRef)}</strong></div>`;
           }
         }
       }
 
       function renderAdmin() {
-        const isO = state.adminSubTab === 'orders';
-        document.getElementById('admin-subtab-orders').className = isO ? 'rounded-lg bg-tg-blue py-2 text-xs font-bold text-white' : 'rounded-lg py-2 text-xs font-bold text-tg-muted';
-        document.getElementById('admin-subtab-prices').className = !isO ? 'rounded-lg bg-tg-blue py-2 text-xs font-bold text-white' : 'rounded-lg py-2 text-xs font-bold text-tg-muted';
-        document.getElementById('admin-orders-panel').classList.toggle('hidden', !isO);
-        document.getElementById('admin-prices-panel').classList.toggle('hidden', isO);
-        if (isO) {
+        recalcCashflow();
+        const sub = state.adminSubTab;
+        ['orders','cashflow','settings'].forEach((k) => {
+          document.getElementById('admin-subtab-' + k).className = sub === k ? 'rounded-lg bg-tg-blue py-2 text-[11px] font-bold text-white' : 'rounded-lg py-2 text-[11px] font-bold text-tg-muted';
+          document.getElementById('admin-' + k + '-panel').classList.toggle('hidden', sub !== k);
+        });
+
+        if (sub === 'orders') {
           const c = document.getElementById('admin-orders-panel');
           c.innerHTML = state.orders.length
-            ? state.orders.map((o) => `<div class="space-y-2 rounded-2xl border border-tg-border bg-tg-surface p-3.5"><div class="flex justify-between"><div><p class="text-sm font-bold text-tg-blue">${esc(o.accountValue)}</p><p class="text-xs text-tg-muted">${esc(o.packageLabel)} • ${fmt(o.amount)} • FT: ${esc(o.txRef)}</p></div><span class="rounded bg-amber-500/20 px-2 py-0.5 text-[10px]">${esc(o.status)}</span></div><div class="flex gap-2"><button type="button" data-a="${esc(o.id)}" class="flex-1 rounded-xl bg-emerald-500 py-2 text-xs font-bold text-slate-950">አጽድቅ</button><button type="button" data-r="${esc(o.id)}" class="flex-1 rounded-xl bg-rose-500/20 py-2 text-xs font-bold text-rose-300">ውድቅ</button></div></div>`).join('')
+            ? state.orders.map((o) => {
+                const mismatch = Number(o.paidAmount) !== Number(o.expectedAmount);
+                return `<div class="space-y-2 rounded-2xl border border-tg-border bg-tg-surface p-3.5">
+                  <div class="flex justify-between"><div><p class="text-sm font-bold text-tg-blue">${esc(o.accountValue)}</p><p class="text-xs text-tg-muted">${esc(o.packageLabel)} • የሚጠበቅ ${fmt(o.expectedAmount)} • የተከፈለ ${fmt(o.paidAmount)} • FT: ${esc(o.txRef)}</p>${mismatch ? '<p class="text-[11px] font-bold text-rose-400">⚠️ ገንዘቡ ትክክል አይደለም!</p>' : ''}</div><span class="rounded bg-amber-500/20 px-2 py-0.5 text-[10px]">${esc(o.status)}</span></div>
+                  <div class="flex gap-2">
+                    <button type="button" data-a="${esc(o.id)}" class="flex-1 rounded-xl bg-emerald-500 py-2 text-xs font-bold text-slate-950">አጽድቅ</button>
+                    <button type="button" data-r="${esc(o.id)}" class="flex-1 rounded-xl bg-rose-500/20 py-2 text-xs font-bold text-rose-300">ውድቅ (ክፍያ አልተሟላም)</button>
+                  </div>
+                </div>`;
+              }).join('')
             : '<p class="py-6 text-center text-xs text-tg-muted">ትዕዛዝ የለም።</p>';
-          c.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { const x = state.orders.find((i) => i.id === b.dataset.a); if (x) { x.status = 'approved'; save(); renderAdmin(); render(); toast('ጸድቋል'); } }));
-          c.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => { const x = state.orders.find((i) => i.id === b.dataset.r); if (x) { x.status = 'rejected'; save(); renderAdmin(); render(); toast('ውድቅ ተደርጓል'); } }));
+
+          c.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => {
+            const x = state.orders.find((i) => i.id === b.dataset.a);
+            if (!x) return;
+            x.status = 'approved';
+            state.cashflow.unshift({ type: 'income', amount: Number(x.paidAmount || x.expectedAmount || 0), note: `Order ${x.id} (${x.accountValue})` });
+            save(); renderAdmin(); render(); toast('ጸድቋል እና ወደ ገቢ ተመዝግቧል');
+          }));
+          c.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => {
+            const x = state.orders.find((i) => i.id === b.dataset.r);
+            if (!x) return;
+            x.status = 'rejected';
+            save(); renderAdmin(); render(); toast('ውድቅ ተደርጓል (ትክክለኛ ክፍያ አይደለም)');
+          }));
+        } else if (sub === 'cashflow') {
+          document.getElementById('cashflow-list').innerHTML = state.cashflow.length
+            ? state.cashflow.map((item) => `<div class="flex justify-between rounded-xl bg-tg-bg px-3 py-2"><span>${item.type === 'income' ? '🟢 ገቢ' : '🔴 ወጪ'}: ${esc(item.note || '')}</span><strong>${fmt(item.amount)}</strong></div>`).join('')
+            : '<p class="text-tg-muted">መዝገብ የለም።</p>';
         } else {
-          document.getElementById('admin-price-inputs').innerHTML = state.packages.map((p, i) => `<div class="rounded-xl bg-tg-bg p-2.5"><label class="text-[11px] text-tg-muted">${esc(p.label)}</label><input type="number" data-pi="${i}" value="${p.price}" class="mt-1 w-full rounded-lg bg-tg-surface px-2.5 py-1.5 text-sm font-bold text-white" /></div>`).join('');
+          document.getElementById('admin-price-inputs').innerHTML = state.packages.map((p, i) =>
+            `<div class="rounded-xl bg-tg-bg p-2.5"><label class="text-[11px] text-tg-muted">${esc(p.label)}</label><input type="number" data-pi="${i}" value="${p.price}" class="mt-1 w-full rounded-lg bg-tg-surface px-2.5 py-1.5 text-sm font-bold text-white" /></div>`
+          ).join('');
+          document.getElementById('admin-account-inputs').innerHTML = state.accounts.map((a, i) =>
+            `<div class="space-y-1.5 rounded-xl bg-tg-bg p-2.5"><input data-an="${i}" value="${esc(a.name)}" placeholder="አገልግሎት" class="w-full rounded-lg bg-tg-surface px-2.5 py-1.5 text-xs text-white" /><input data-ah="${i}" value="${esc(a.holder)}" placeholder="ስም" class="w-full rounded-lg bg-tg-surface px-2.5 py-1.5 text-xs text-white" /><input data-au="${i}" value="${esc(a.number)}" placeholder="ቁጥር" class="w-full rounded-lg bg-tg-surface px-2.5 py-1.5 text-xs text-white" /></div>`
+          ).join('');
         }
       }
 
       document.getElementById('tab-user').addEventListener('click', () => { state.activeTab = 'user'; save(); render(); });
       document.getElementById('tab-admin').addEventListener('click', () => { if (!isAdmin) return; state.activeTab = 'admin'; save(); render(); });
       document.getElementById('header-back-btn').addEventListener('click', () => {
-        if (state.activeTab === 'admin') { state.activeTab = 'user'; }
+        if (state.activeTab === 'admin') state.activeTab = 'user';
         else if (state.step === 'account') state.step = 'start';
         else if (state.step === 'packages') state.step = 'account';
         else if (state.step === 'payment') state.step = 'packages';
@@ -324,6 +405,7 @@
       });
       document.getElementById('packages-back-btn').addEventListener('click', () => { state.step = 'account'; render(); });
       document.getElementById('packages-next-btn').addEventListener('click', () => { state.step = 'payment'; render(); });
+
       document.getElementById('receipt-file-input').addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         const r = new FileReader();
@@ -335,23 +417,66 @@
         };
         r.readAsDataURL(f);
       });
+
       document.getElementById('receipt-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const txRef = document.getElementById('tx-ref-input').value.trim();
+        const paidAmount = Number(document.getElementById('paid-amount-input').value || 0);
         const err = document.getElementById('receipt-error');
         if (!txRef && !state.receiptDataUrl) { err.textContent = 'FT ወይም ፎቶ ያስገቡ።'; err.classList.remove('hidden'); return; }
         err.classList.add('hidden');
+
         const pkg = state.packages.find((p) => Number(p.months) === Number(state.selectedMonths)) || state.packages[0];
-        const o = { id: 'ORD-' + Math.floor(1000 + Math.random() * 9000), accountValue: state.accountValue, packageLabel: pkg.label, amount: pkg.price, txRef: txRef || 'IMAGE-ONLY', status: 'pending' };
-        state.orders.unshift(o); state.lastOrderId = o.id; state.receiptDataUrl = ''; state.step = 'confirmation';
-        save(); render(); toast('ደረሰኝ ተልኳል');
+        const o = {
+          id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+          tgUserId: tgUserId || 'unknown',
+          accountValue: state.accountValue,
+          packageLabel: pkg.label,
+          expectedAmount: Number(pkg.price),
+          paidAmount: paidAmount || Number(pkg.price),
+          txRef: txRef || 'IMAGE-ONLY',
+          status: 'pending',
+        };
+        state.orders.unshift(o);
+        state.lastOrderId = o.id;
+        state.receiptDataUrl = '';
+        state.step = 'confirmation';
+        save(); render();
+
+        // Send directly to the Telegram bot chat (not just inside app UI)
+        if (tg && typeof tg.sendData === 'function') {
+          try {
+            tg.sendData(JSON.stringify({ type: 'receipt_submitted', adminId: ADMIN_ID, order: o }));
+          } catch (_) {}
+        }
+        toast('ደረሰኝ ወደ ቦቱ ተልኳል');
       });
+
       document.getElementById('conf-new-order-btn').addEventListener('click', () => { state.accountValue = ''; state.step = 'start'; save(); render(); });
       document.getElementById('admin-subtab-orders').addEventListener('click', () => { state.adminSubTab = 'orders'; renderAdmin(); });
-      document.getElementById('admin-subtab-prices').addEventListener('click', () => { state.adminSubTab = 'prices'; renderAdmin(); });
+      document.getElementById('admin-subtab-cashflow').addEventListener('click', () => { state.adminSubTab = 'cashflow'; renderAdmin(); });
+      document.getElementById('admin-subtab-settings').addEventListener('click', () => { state.adminSubTab = 'settings'; renderAdmin(); });
+
+      document.getElementById('add-cash-btn').addEventListener('click', () => {
+        const type = document.getElementById('cash-type').value;
+        const amount = Number(document.getElementById('cash-amount').value || 0);
+        const note = document.getElementById('cash-note').value.trim();
+        if (amount <= 0) return toast('ትክክለኛ መጠን ያስገቡ');
+        state.cashflow.unshift({ type, amount, note });
+        document.getElementById('cash-amount').value = '';
+        document.getElementById('cash-note').value = '';
+        save(); renderAdmin(); toast('ተመዝግቧል');
+      });
+
       document.getElementById('save-prices-btn').addEventListener('click', () => {
         document.querySelectorAll('[data-pi]').forEach((inp) => { const v = Number(inp.value); if (v > 0) state.packages[Number(inp.dataset.pi)].price = v; });
         save(); toast('ዋጋ ተቀይሯል');
+      });
+      document.getElementById('save-accounts-btn').addEventListener('click', () => {
+        document.querySelectorAll('[data-an]').forEach((inp) => { state.accounts[Number(inp.dataset.an)].name = inp.value.trim(); });
+        document.querySelectorAll('[data-ah]').forEach((inp) => { state.accounts[Number(inp.dataset.ah)].holder = inp.value.trim(); });
+        document.querySelectorAll('[data-au]').forEach((inp) => { state.accounts[Number(inp.dataset.au)].number = inp.value.trim(); });
+        save(); toast('አካውንት ተቀይሯል');
       });
       document.getElementById('reset-demo-btn').addEventListener('click', () => { state = defaultState(); save(); render(); toast('ዳግም ተጀምሯል'); });
 
